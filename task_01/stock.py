@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -55,11 +56,10 @@ def write_daily_stock(
     stock: dict[tuple[str, str], list[Decimal]],
 ) -> None:
     date_str = day.strftime('%Y-%m-%d')
-    rows = [
-        (item_id, location_id, qty, cost)
-        for (item_id, location_id), (qty, cost) in stock.items()
-        if qty != ZERO or cost != ZERO
-    ]
+    rows = []
+    for (item_id, location_id), (qty, cost) in stock.items():
+        if qty != ZERO or cost != ZERO:
+            rows.append((item_id, location_id, qty, cost))
     rows.sort(key=lambda row: (row[0], row[1]))
 
     with path.open('w', encoding='utf-8', newline='') as fh:
@@ -71,7 +71,7 @@ def write_daily_stock(
             )
 
 
-def iter_days(start: date, end: date):
+def iter_days(start: date, end: date) -> Iterator[date]:
     current = start
     one_day = timedelta(days=1)
     while current <= end:
